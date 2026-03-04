@@ -1,0 +1,62 @@
+{
+    "Logistic_Regression": {
+        "accuracy": 0.7707,
+        "precision": 0.8016,
+        "recall": 0.8693,
+        "f1_score": 0.8341
+    },
+    "Decision_Tree": {
+        "accuracy": 0.6902,
+        "precision": 0.7963,
+        "recall": 0.716,
+        "f1_score": 0.754
+    },
+    "Random_Forest": {
+        "accuracy": 0.721,
+        "precision": 0.7849,
+        "recall": 0.7979,
+        "f1_score": 0.7914
+    },
+    "SVM": {
+        "accuracy": 0.7698,
+        "precision": 0.7861,
+        "recall": 0.897,
+        "f1_score": 0.8379
+    },
+    "KNN": {
+        "accuracy": 0.7342,
+        "precision": 0.7968,
+        "recall": 0.8042,
+        "f1_score": 0.8005
+    },
+    "Naive_Bayes": {
+        "accuracy": 0.7683,
+        "precision": 0.7854,
+        "recall": 0.8952,
+        "f1_score": 0.8367
+    },
+    "Gradient_Boosting": {
+        "accuracy": 0.7685,
+        "precision": 0.7996,
+        "recall": 0.8686,
+        "f1_score": 0.8327
+    },
+    "AdaBoost": {
+        "accuracy": 0.7672,
+        "precision": 0.7997,
+        "recall": 0.8658,
+        "f1_score": 0.8314
+    },
+    "Extra_Trees": {
+        "accuracy": 0.6972,
+        "precision": 0.7958,
+        "recall": 0.7308,
+        "f1_score": 0.762
+    },
+    "Neural_Network": {
+        "accuracy": 0.7685,
+        "precision": 0.787,
+        "recall": 0.8924,
+        "f1_score": 0.8364
+    }
+}

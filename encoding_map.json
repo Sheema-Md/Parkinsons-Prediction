@@ -1,0 +1,27 @@
+{
+    "Gender": {
+        "Male": 1,
+        "Female": 0
+    },
+    "Tremor": {
+        "None": 0,
+        "Slight": 1,
+        "Mild": 2,
+        "Moderate": 3,
+        "Severe": 4
+    },
+    "Rigidity": {
+        "None": 0,
+        "Slight": 1,
+        "Mild": 2,
+        "Moderate": 3,
+        "Severe": 4
+    },
+    "Bradykinesia": {
+        "None": 0,
+        "Slight": 1,
+        "Mild": 2,
+        "Moderate": 3,
+        "Severe": 4
+    }
+}

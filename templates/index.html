@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parkinson's Disease Detection System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI';background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px;}
+.container{max-width:900px;margin:0 auto;background:white;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden;}
+.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;padding:40px;text-align:center;}
+.header h1{font-size:2.5rem;margin-bottom:10px;}
+.nav-tabs{display:flex;background:#f8f9fa;border-bottom:3px solid #dee2e6;}
+.nav-tab{flex:1;padding:20px;text-align:center;cursor:pointer;background:#e9ecef;border:none;font-weight:600;}
+.nav-tab.active{background:white;color:#667eea;border-bottom:3px solid #667eea;}
+.content{padding:40px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.form-group{margin-bottom:20px;}
+.form-group select,.form-group input{width:100%;padding:10px;border:2px solid #ddd;border-radius:8px;}
+.btn{width:100%;padding:15px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:10px;font-size:1.1rem;cursor:pointer;margin-top:20px;}
+.result-box{padding:30px;border-radius:15px;margin:20px 0;text-align:center;}
+.model-row{display:flex;justify-content:space-between;padding:10px;background:#f8f9fa;margin:5px 0;border-radius:8px;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #ccc;padding:10px;text-align:center;}
+th{background:#667eea;color:white;}
+canvas{margin-top:20px;}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="header">
+<h1>🧠 Parkinson's Disease Detection System</h1>
+<p>AI-Powered Prediction using 10 Machine Learning Models</p>
+</div>
+
+<div class="nav-tabs">
+<button class="nav-tab active" onclick="showTab(event,'input')">📝 Patient Input</button>
+<button class="nav-tab" onclick="showTab(event,'metrics')">📊 Model Performance</button>
+<button class="nav-tab" onclick="showTab(event,'about')">ℹ️ About</button>
+</div>
+
+<div class="content">
+
+<!-- INPUT TAB -->
+<div id="input-tab" class="tab-content active">
+<form onsubmit="predictDisease(event)">
+<div class="form-group">
+<label>Age</label>
+<input type="number" id="age" required>
+</div>
+
+<div class="form-group">
+<label>Gender</label>
+<select id="gender" required>
+<option value="">Select</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Tremor</label>
+<select id="tremor" required>
+<option>None</option>
+<option>Slight</option>
+<option>Mild</option>
+<option>Moderate</option>
+<option>Severe</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Rigidity</label>
+<select id="rigidity" required>
+<option>None</option>
+<option>Slight</option>
+<option>Mild</option>
+<option>Moderate</option>
+<option>Severe</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Bradykinesia</label>
+<select id="bradykinesia" required>
+<option>None</option>
+<option>Slight</option>
+<option>Mild</option>
+<option>Moderate</option>
+<option>Severe</option>
+</select>
+</div>
+
+<button class="btn">🔮 Predict</button>
+</form>
+
+<div id="results" style="display:none;">
+<div id="resultBox" class="result-box"></div>
+<h3>Individual Model Predictions</h3>
+<div id="modelPredictions"></div>
+</div>
+</div>
+
+<!-- METRICS TAB -->
+<div id="metrics-tab" class="tab-content">
+<h3>📊 Model Performance</h3>
+
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Accuracy</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1 Score</th>
+</tr>
+</thead>
+<tbody id="metricsTable"></tbody>
+</table>
+
+<h3>📊 Accuracy Comparison</h3>
+<canvas id="accuracyChart"></canvas>
+
+<h3>📈 F1 Score Comparison</h3>
+<canvas id="f1Chart"></canvas>
+</div>
+
+<!-- ABOUT TAB -->
+<div id="about-tab" class="tab-content">
+<h2>About</h2>
+<p>This system uses 10 machine learning models to predict Parkinson’s disease risk based on symptoms.</p>
+</div>
+
+</div>
+</div>
+
+<script>
+let accuracyChart = null;
+let f1Chart = null;
+
+function showTab(e, tab){
+document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
+document.querySelectorAll(".nav-tab").forEach(t=>t.classList.remove("active"));
+document.getElementById(tab+"-tab").classList.add("active");
+e.target.classList.add("active");
+}
+
+async function predictDisease(event){
+event.preventDefault();
+
+let data = {
+age: document.getElementById("age").value,
+gender: document.getElementById("gender").value,
+tremor: document.getElementById("tremor").value,
+rigidity: document.getElementById("rigidity").value,
+bradykinesia: document.getElementById("bradykinesia").value
+};
+
+let response = await fetch("/predict",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body: JSON.stringify(data)
+});
+
+let results = await response.json();
+displayResults(results);
+}
+
+function displayResults(results){
+let container = document.getElementById("modelPredictions");
+container.innerHTML="";
+let parkinsonsCount=0;
+
+for(let model in results){
+let r = results[model];
+if(r.prediction==="Parkinsons") parkinsonsCount++;
+container.innerHTML += `
+<div class="model-row">
+<span>${model}</span>
+<span>${r.prediction} (${r.probability})</span>
+</div>`;
+}
+
+let majority = parkinsonsCount >=5 ? "Parkinsons" : "Healthy";
+document.getElementById("results").style.display="block";
+document.getElementById("resultBox").innerHTML =
+`<h2>Final Prediction: ${majority}</h2>`;
+}
+
+async function loadMetrics(){
+const response = await fetch("/metrics");
+const metrics = await response.json();
+
+const models = Object.keys(metrics);
+const accuracy = [];
+const f1 = [];
+
+const tableBody = document.getElementById("metricsTable");
+tableBody.innerHTML="";
+
+models.forEach(model=>{
+const m = metrics[model];
+accuracy.push(m.accuracy);
+f1.push(m.f1_score);
+
+tableBody.innerHTML += `
+<tr>
+<td>${model}</td>
+<td>${m.accuracy}</td>
+<td>${m.precision}</td>
+<td>${m.recall}</td>
+<td>${m.f1_score}</td>
+</tr>`;
+});
+
+if(accuracyChart) accuracyChart.destroy();
+if(f1Chart) f1Chart.destroy();
+
+accuracyChart = new Chart(document.getElementById("accuracyChart"),{
+type:"bar",
+data:{labels:models,datasets:[{label:"Accuracy",data:accuracy}]},
+options:{scales:{y:{min:0,max:1}}}
+});
+
+f1Chart = new Chart(document.getElementById("f1Chart"),{
+type:"bar",
+data:{labels:models,datasets:[{label:"F1 Score",data:f1}]},
+options:{scales:{y:{min:0,max:1}}}
+});
+}
+
+document.addEventListener("DOMContentLoaded", loadMetrics);
+</script>
+
+</body>
+</html>

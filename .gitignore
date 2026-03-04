@@ -1,0 +1,9 @@
+# Ignore models folder
+/models/
+
+# Ignore virtual environment
+/venv/
+
+# Python cache
+__pycache__/
+*.pyc
